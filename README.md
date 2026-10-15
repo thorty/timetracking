@@ -17,7 +17,7 @@ Pomodoro-based time tracking application with project and todo management.
 - **Charts:** Recharts
 - **Icons:** Lucide React
 - **Styling:** CSS Modules
-- **Deployment:** Docker + Vercel + Railway
+- **Deployment:** Docker single container (nginx + FastAPI + SQLite)
 
 ---
 
@@ -97,48 +97,24 @@ docker volume rm timetracking-data
 
 ## Deployment
 
-See [DEPLOYMENT-SINGLE.md](DEPLOYMENT-SINGLE.md) for production deployment guide:
+See [DEPLOYMENT-SINGLE.md](doc/DEPLOYMENT-SINGLE.md) for production deployment guide:
 - VPS: Hetzner Cloud, DigitalOcean, Netcup
 - HTTPS: Let's Encrypt mit Traefik
-└── .env
-├── frontend/
-│   ├── src/
-│   │   ├── components/      # React components
-│   │   ├── pages/           # Page components
-│   │   ├── context/         # State management
-│   │   ├── lib/             # Utilities
-│   │   └── types/           # TypeScript types
-│   ├── package.json
-│   └── .env
-├── Dockerfile.single        # Single-Container Setup
-├── nginx.single.conf        # nginx Reverse Proxy Config
-├── supervisord.conf         # Process Manager
-├── DEPLOYMENT-SINGLE.md     # Deployment Guide
-│   ├── src/
-│   │   ├── components/      # React components
-│   │   ├── pages/           # Page components
-│   │   ├── context/         # State management
-│   │   ├── lib/             # Utilities
-│   │   └── types/           # TypeScript types
-│   ├── package.json
-│   ├── Dockerfile
-│   ├── nginx.conf
-│   └── .env
-├── docker-compose.yml
-├── DEPLOYMENT.md
-└── README.md
-```
 
 ---
 
 ## Development Workflow
 
-1. Create feature branch: `git checkout -b feature/my-feature`
-2. Make changes
-3. Test locally
-4. Commit: `git commit -m "feat: add feature"`
-5. Merge to main
-6. Auto-deploy (Vercel + Railway)
+For agent-assisted development, start with [AGENTS.md](AGENTS.md).
+OpenCode loads the Superpowers plugin configured in `opencode.json`; its skills
+provide the development workflow.
+
+## Documentation
+
+- [Application description](doc/application_description.md)
+- [Single-container deployment](doc/DEPLOYMENT-SINGLE.md)
+- Historical workflows and initial implementation plans are preserved in
+  [`doc/archive/`](doc/archive/) and marked as archived background material.
 
 ---
 
@@ -160,4 +136,3 @@ VITE_API_URL=http://localhost:8000/api
 
 ## License
 MIT
-

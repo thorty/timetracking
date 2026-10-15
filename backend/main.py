@@ -7,12 +7,13 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from typing import List
 from datetime import datetime, timedelta
 
 import models
 import schemas
-from database import engine, get_db, Base
+from database import get_db, initialize_database
 from auth import create_access_token, get_current_user, ACCESS_TOKEN_EXPIRE_MINUTES
 
 # Load environment variables
@@ -26,7 +27,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Create database tables
-Base.metadata.create_all(bind=engine)
+initialize_database()
 
 # Initialize FastAPI app
 app = FastAPI(title="Timetracking API")
@@ -106,7 +107,9 @@ def get_projects(
     db: Session = Depends(get_db)
 ):
     """Get all projects for current user"""
-    projects = db.query(models.Project).filter(models.Project.user_id == current_user.id).all()
+    projects = db.query(models.Project).filter(
+        models.Project.user_id == current_user.id
+    ).order_by(models.Project.position, models.Project.id).all()
     return projects
 
 
@@ -117,15 +120,43 @@ def create_project(
     db: Session = Depends(get_db)
 ):
     """Create a new project"""
+    last_position = db.query(func.max(models.Project.position)).filter(
+        models.Project.user_id == current_user.id
+    ).scalar()
     db_project = models.Project(
         user_id=current_user.id,
         name=project.name,
-        color=project.color
+        color=project.color,
+        position=last_position + 1 if last_position is not None else 0
     )
     db.add(db_project)
     db.commit()
     db.refresh(db_project)
     return db_project
+
+
+@app.post("/api/projects/{project_id}/move", response_model=List[schemas.ProjectResponse])
+def move_project(
+    project_id: int,
+    move: schemas.ProjectMove,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Move a project one step, saving the reordered list in one transaction."""
+    projects = db.query(models.Project).filter(
+        models.Project.user_id == current_user.id
+    ).order_by(models.Project.position, models.Project.id).all()
+    index = next((i for i, project in enumerate(projects) if project.id == project_id), None)
+    if index is None:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    target = index + (-1 if move.direction == "up" else 1)
+    if 0 <= target < len(projects):
+        projects[index], projects[target] = projects[target], projects[index]
+        for position, project in enumerate(projects):
+            project.position = position
+        db.commit()
+    return projects
 
 
 @app.patch("/api/projects/{project_id}", response_model=schemas.ProjectResponse)

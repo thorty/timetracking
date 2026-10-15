@@ -31,6 +31,11 @@ async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> 
 export const api = {
   projects: {
     getAll: () => fetchApi<Project[]>('/projects'),
+    move: (id: number, direction: 'up' | 'down') =>
+      fetchApi<Project[]>(`/projects/${id}/move`, {
+        method: 'POST',
+        body: JSON.stringify({ direction }),
+      }),
     create: (data: { name: string; color: string }) => 
       fetchApi<Project>('/projects', { 
         method: 'POST', 

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useStore } from '@/context/StoreContext';
+import { useToast } from '@/context/ToastContext';
 import { api } from '@/lib/api';
 import { COLORS } from '@/lib/utils';
 import { Plus } from 'lucide-react';
@@ -10,10 +11,31 @@ import ProjectCard from '@/components/ProjectCard';
 import styles from './TodosPage.module.css';
 
 export default function TodosPage() {
-  const { projects, refreshProjects } = useStore();
+  const { projects, refreshProjects, moveProject } = useStore();
+  const { showToast } = useToast();
+  const movingRef = useRef(false);
+  const [isMoving, setIsMoving] = useState(false);
+  const [orderStatus, setOrderStatus] = useState('');
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newProjectName, setNewProjectName] = useState('');
   const [selectedColor, setSelectedColor] = useState('indigo');
+
+  const handleMoveProject = async (projectId: number, direction: 'up' | 'down') => {
+    if (movingRef.current) return;
+    movingRef.current = true;
+    setIsMoving(true);
+    setOrderStatus('');
+    try {
+      await moveProject(projectId, direction);
+      setOrderStatus('Project order saved.');
+    } catch {
+      showToast('Could not save project order. Please try again.', 'error');
+      setOrderStatus('Could not save project order. Please try again.');
+    } finally {
+      movingRef.current = false;
+      setIsMoving(false);
+    }
+  };
 
   const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,14 +113,21 @@ export default function TodosPage() {
       )}
 
       {/* Projects Grid */}
+      <p role="status" className={styles.orderStatus}>{orderStatus}</p>
       {projects.length === 0 ? (
         <div className={styles.empty}>
           <p>No projects yet. Create your first project to get started!</p>
         </div>
       ) : (
         <div className={styles.grid}>
-          {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+          {projects.map((project, index) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              canMoveUp={index > 0 && !isMoving}
+              canMoveDown={index < projects.length - 1 && !isMoving}
+              onMove={(direction) => handleMoveProject(project.id, direction)}
+            />
           ))}
         </div>
       )}

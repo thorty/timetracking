@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useStore } from '@/context/StoreContext';
 import { api } from '@/lib/api';
 import { COLORS } from '@/lib/utils';
-import { Plus, Trash2, CheckCircle2, Circle } from 'lucide-react';
+import { Plus, Trash2, CheckCircle2, Circle, ArrowUp, ArrowDown } from 'lucide-react';
 import type { Project } from '@/types';
 import Button from './ui/Button';
 import Input from './ui/Input';
@@ -10,9 +10,12 @@ import styles from './ProjectCard.module.css';
 
 interface ProjectCardProps {
   project: Project;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  onMove: (direction: 'up' | 'down') => void;
 }
 
-export default function ProjectCard({ project }: ProjectCardProps) {
+export default function ProjectCard({ project, canMoveUp, canMoveDown, onMove }: ProjectCardProps) {
   const { todos, refreshTodos, refreshProjects } = useStore();
   const [isAdding, setIsAdding] = useState(false);
   const [newTodoTitle, setNewTodoTitle] = useState('');
@@ -82,15 +85,42 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           <h3 className={styles.title}>{project.name}</h3>
           <span className={styles.badge}>{activeTodos.length} active</span>
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={styles.deleteBtn}
-          onClick={handleDeleteProject}
-          title="Delete Project"
-        >
-          <Trash2 size={16} />
-        </Button>
+        <div className={styles.headerActions}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className={styles.moveBtn}
+            aria-label={`Move project ${project.name} up`}
+            title="Move project up"
+            aria-disabled={!canMoveUp}
+            onClick={() => { if (canMoveUp) onMove('up'); }}
+          >
+            <ArrowUp size={16} aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className={styles.moveBtn}
+            aria-label={`Move project ${project.name} down`}
+            title="Move project down"
+            aria-disabled={!canMoveDown}
+            onClick={() => { if (canMoveDown) onMove('down'); }}
+          >
+            <ArrowDown size={16} aria-hidden="true" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className={styles.deleteBtn}
+            onClick={handleDeleteProject}
+            title="Delete Project"
+            aria-label={`Delete project ${project.name}`}
+          >
+            <Trash2 size={16} aria-hidden="true" />
+          </Button>
+        </div>
       </div>
 
       {/* Todo List */}

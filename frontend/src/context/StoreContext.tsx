@@ -9,6 +9,7 @@ interface StoreContextType {
   timeEntries: TimeEntry[];
   pomodoroSettings: PomodoroSettings;
   refreshProjects: () => Promise<void>;
+  moveProject: (id: number, direction: 'up' | 'down') => Promise<void>;
   refreshTodos: () => Promise<void>;
   refreshTimeEntries: () => Promise<void>;
   refreshPomodoroSettings: () => Promise<void>;
@@ -32,6 +33,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('Failed to fetch projects:', error);
     }
+  };
+
+  const moveProject = async (id: number, direction: 'up' | 'down') => {
+    const data = await api.projects.move(id, direction);
+    setProjects(data);
   };
 
   const refreshTodos = async () => {
@@ -76,6 +82,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         timeEntries,
         pomodoroSettings,
         refreshProjects,
+        moveProject,
         refreshTodos,
         refreshTimeEntries,
         refreshPomodoroSettings,

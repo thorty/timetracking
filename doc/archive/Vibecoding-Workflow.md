@@ -1,5 +1,9 @@
 # GitHub Copilot Workflow
 
+> **Archiviert – historischer Workflow.** Dieses Dokument bleibt als Hintergrund
+> erhalten und ist keine aktuelle Arbeitsanweisung. Für die Arbeit am Projekt
+> gilt der Einstieg in [AGENTS.md](../../AGENTS.md).
+
 1. Write the app description as detailed as possible:
     - Functions
     - Design

@@ -16,6 +16,8 @@
 
 .header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   align-items: center;
   justify-content: space-between;
   padding: 1.5rem;
@@ -24,11 +26,14 @@
 
 .headerContent {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
   gap: 0.5rem;
 }
 
 .title {
+  overflow-wrap: anywhere;
   font-size: 1.125rem;
   font-weight: 600;
   color: var(--color-text-primary);
@@ -49,6 +54,17 @@
 
 .deleteBtn:hover {
   color: var(--color-error);
+}
+
+.headerActions {
+  display: flex;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.moveBtn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .content {

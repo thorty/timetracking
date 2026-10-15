@@ -3,7 +3,7 @@ Pydantic schemas for request/response validation
 """
 from pydantic import BaseModel, validator
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 
 
 # ===== User Schemas =====
@@ -71,6 +71,11 @@ class ProjectUpdate(BaseModel):
     name: Optional[str] = None
     color: Optional[str] = None
     is_completed: Optional[bool] = None
+
+
+class ProjectMove(BaseModel):
+    """Move a project one position in the account's project list."""
+    direction: Literal["up", "down"]
 
 
 class ProjectResponse(ProjectBase):

@@ -1,5 +1,9 @@
 # Implementation Plan: Fullstack Timetracking App
 
+> **Archiviert – historischer Aufbauplan.** Angaben und Umsetzungsschritte können
+> vom heutigen Projektstand abweichen. Für neue Änderungen den aktuellen Code
+> prüfen und den Einstieg in [AGENTS.md](../../AGENTS.md) verwenden.
+
 ## Übersicht
 
 **Ziel:** Neuentwicklung einer einfachen Timetracking-App mit Pomodoro-Timer

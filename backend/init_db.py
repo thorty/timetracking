@@ -1,9 +1,9 @@
 """
 Initialize database with correct schema
 """
-from database import Base, engine
+from database import initialize_database
 import models
 
 # Create all tables
-Base.metadata.create_all(bind=engine)
+initialize_database()
 print("Database initialized successfully with all tables!")

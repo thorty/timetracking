@@ -1,5 +1,11 @@
 # Timetracking App - Iterativer Implementierungsplan
 
+> **Archiviert – historischer Aufbauplan.** Codevorlagen, Statusangaben und
+> Befehle (einschließlich Lösch- und Ersetzungsschritten) beziehen sich auf den
+> damaligen Neuaufbau und sind keine aktuellen Implementierungsaufträge.
+> Für neue Änderungen den aktuellen Code prüfen und den Einstieg in
+> [AGENTS.md](../../AGENTS.md) verwenden.
+
 ## Tech Stack
 
 **Backend:** FastAPI + SQLite + SQLAlchemy  

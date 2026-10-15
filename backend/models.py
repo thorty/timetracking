@@ -40,6 +40,7 @@ class Project(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     name = Column(String, nullable=False)
     color = Column(String, nullable=False)
+    position = Column(Integer, nullable=False, default=0, server_default="0")
     is_completed = Column(Integer, default=0)  # SQLite: 0=False, 1=True
     created_at = Column(DateTime, default=datetime.utcnow)
 
