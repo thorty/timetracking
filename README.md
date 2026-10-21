@@ -72,7 +72,7 @@ docker build -f Dockerfile.single -t timetracking-app:single .
 docker run -d \
   --name timetracking \
   -p 8100:80 \
-  -v timetracking-data:/app/backend/data \
+  -v timetracking_data:/app/backend/data \
   --restart unless-stopped \
   timetracking-app:single
 ```
