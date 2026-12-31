@@ -2,7 +2,7 @@
 SQLAlchemy models for the timetracking application
 """
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Date, Float, Index, UniqueConstraint, text
 from sqlalchemy.orm import relationship
 from database import Base
 import bcrypt
@@ -93,3 +93,36 @@ class PomodoroSettings(Base):
 
     # Relationships
     user = relationship("User", back_populates="settings")
+
+
+class WorkBooking(Base):
+    """A workingtime block. Times are naive UTC; end is NULL while it is running."""
+    __tablename__ = "work_bookings"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    start = Column(DateTime, nullable=False)
+    end = Column(DateTime, nullable=True)
+
+    __table_args__ = (
+        Index("ux_work_bookings_running", "user_id", unique=True, sqlite_where=text("end IS NULL")),
+    )
+
+
+class Absence(Base):
+    """A full weekday that is credited as worked (local calendar date of the user)."""
+    __tablename__ = "absences"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    date = Column(Date, nullable=False)
+
+    __table_args__ = (UniqueConstraint("user_id", "date"),)
+
+
+class WorkSettings(Base):
+    """User-specific workingtime configuration"""
+    __tablename__ = "work_settings"
+
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    weekly_hours = Column(Float, nullable=False, default=40)

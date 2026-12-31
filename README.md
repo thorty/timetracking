@@ -8,6 +8,7 @@ Pomodoro-based time tracking application with project and todo management.
 - 📁 Project Management with color coding
 - ✅ Todo Management with project assignment
 - ⚙️ Customizable Pomodoro Settings
+- 🕗 Workingtime tracking (see [application description](doc/application_description.md#workingtime))
 - 🎨 Toast Notifications & Error Handling
 - 📱 Responsive Design (Mobile & Desktop)
 
@@ -45,7 +46,7 @@ uvicorn main:app --reload
 
 **Test:**
 ```bash
-pytest test_main.py -v
+pytest test_main.py test_project_order.py test_worktime.py -v
 ```
 
 ### 2. Frontend Setup
@@ -58,6 +59,11 @@ npm run dev
 ```
 
 **Access:** http://localhost:5173
+
+**Test** (Node.js 22.18+):
+```bash
+npm test
+```
 
 ---
 

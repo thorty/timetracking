@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 
 import models
 import schemas
+import worktime
 from database import get_db, initialize_database
 from auth import create_access_token, get_current_user, ACCESS_TOKEN_EXPIRE_MINUTES
 
@@ -44,6 +45,8 @@ app.add_middleware(
 )
 
 logger.info(f"CORS origins configured: {origins}")
+
+app.include_router(worktime.router)
 
 
 # ===== Auth Endpoints =====

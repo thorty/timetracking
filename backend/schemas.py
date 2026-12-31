@@ -1,9 +1,9 @@
 """
 Pydantic schemas for request/response validation
 """
-from pydantic import BaseModel, validator
-from datetime import datetime
-from typing import Literal, Optional
+from pydantic import BaseModel, Field, field_serializer, validator
+from datetime import date, datetime, timezone
+from typing import List, Literal, Optional
 
 
 # ===== User Schemas =====
@@ -154,3 +154,49 @@ class PomodoroSettingsResponse(BaseModel):
     
     class Config:
         from_attributes = True
+
+
+# ===== Workingtime Schemas =====
+
+class WorkDay(BaseModel):
+    """The client's local calendar date, needed to respect absences across time zones."""
+    day: date
+
+
+class WorkBookingCreate(WorkDay):
+    start: datetime
+    end: datetime
+
+
+class WorkBookingUpdate(WorkDay):
+    start: datetime
+    end: Optional[datetime] = None
+
+
+class WorkBookingResponse(BaseModel):
+    id: int
+    start: datetime
+    end: Optional[datetime]
+
+    @field_serializer("start", "end")
+    def as_utc(self, value: Optional[datetime]):
+        return value.replace(tzinfo=timezone.utc) if value else None
+
+    class Config:
+        from_attributes = True
+
+
+class AbsenceCreate(BaseModel):
+    """UTC boundaries of the client's local day, used to reject days with bookings."""
+    day_start: datetime
+    day_end: datetime
+
+
+class WorkSettings(BaseModel):
+    weekly_hours: float = Field(gt=0, le=60)
+
+
+class WorktimeResponse(WorkSettings):
+    bookings: List[WorkBookingResponse]
+    absences: List[date]
+    running: Optional[WorkBookingResponse]

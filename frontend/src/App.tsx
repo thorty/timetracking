@@ -12,6 +12,7 @@ import TrackerPage from './pages/TrackerPage';
 import TodosPage from './pages/TodosPage';
 import StatsPage from './pages/StatsPage';
 import SettingsPage from './pages/SettingsPage';
+import WorkingtimePage from './pages/WorkingtimePage';
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
                         <Layout>
                           <Routes>
                             <Route path="/" element={<TrackerPage />} />
+                            <Route path="/workingtime" element={<WorkingtimePage />} />
                             <Route path="/todos" element={<TodosPage />} />
                             <Route path="/stats" element={<StatsPage />} />
                             <Route path="/settings" element={<SettingsPage />} />

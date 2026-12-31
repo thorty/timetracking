@@ -1,4 +1,5 @@
-import type { Project, Todo, TimeEntry, PomodoroSettings } from '@/types';
+import type { Project, Todo, TimeEntry, PomodoroSettings, WorkBooking, Worktime } from '@/types';
+import { addDays, dayKey } from './workingtime';
 
 const BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -22,9 +23,11 @@ async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> 
       localStorage.removeItem('token');
       window.location.href = '/login';
     }
-    throw new Error(`API Error: ${response.statusText}`);
+    const detail = await response.json().then((body) => body.detail, () => null);
+    throw new Error(typeof detail === 'string' ? detail : `API Error: ${response.statusText}`);
   }
   
+  if (response.status === 204) return undefined as T;
   return response.json();
 }
 
@@ -65,6 +68,40 @@ export const api = {
       fetchApi<TimeEntry>('/timeentries', { 
         method: 'POST', 
         body: JSON.stringify(data) 
+      }),
+  },
+  worktime: {
+    get: (weekStart: Date) => {
+      const query = new URLSearchParams({
+        start: weekStart.toISOString(),
+        end: addDays(weekStart, 7).toISOString(),
+        first_day: dayKey(weekStart),
+        last_day: dayKey(addDays(weekStart, 6)),
+      });
+      return fetchApi<Worktime>(`/worktime?${query}`);
+    },
+    start: () =>
+      fetchApi<WorkBooking>('/worktime/start', {
+        method: 'POST',
+        body: JSON.stringify({ day: dayKey(new Date()) }),
+      }),
+    stop: () => fetchApi<void>('/worktime/stop', { method: 'POST' }),
+    saveBooking: (id: number | null, start: Date, end: Date | null) =>
+      fetchApi<WorkBooking>(id === null ? '/worktime/bookings' : `/worktime/bookings/${id}`, {
+        method: id === null ? 'POST' : 'PUT',
+        body: JSON.stringify({ day: dayKey(start), start, end }),
+      }),
+    deleteBooking: (id: number) =>
+      fetchApi<void>(`/worktime/bookings/${id}`, { method: 'DELETE' }),
+    setAbsent: (day: Date, absent: boolean) =>
+      fetchApi<void>(`/worktime/absences/${dayKey(day)}`, {
+        method: absent ? 'PUT' : 'DELETE',
+        ...(absent && { body: JSON.stringify({ day_start: day, day_end: addDays(day, 1) }) }),
+      }),
+    setWeeklyHours: (weekly_hours: number) =>
+      fetchApi<void>('/worktime/settings', {
+        method: 'PUT',
+        body: JSON.stringify({ weekly_hours }),
       }),
   },
   pomodoroSettings: {

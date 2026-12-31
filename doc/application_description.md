@@ -14,6 +14,17 @@ A simple, lightweight web app for daily work.
 - Clear and simple responsive design.
 - Displays minimalistic motivational phrases on the time tracking page.
 
+## Workingtime
+
+A separate page for clocking in and out, independent of projects and Pomodoro.
+
+- Start and end times are stored on the server, so a running booking continues while the tab is hidden or the browser is closed.
+- Weekly goal (default 40 hours, configurable in Settings); the daily target is a fifth of it, Monday to Friday. Separate progress bars for week and day.
+- Several bookings per day, editable afterwards; overlaps are rejected.
+- Mandatory break of 30 minutes above 6 hours presence and 45 minutes above 9 hours, phased in minute by minute. Gaps of at least 15 minutes count towards it.
+- A warning appears from 10 hours; nothing stops automatically. Work past midnight counts towards the start day.
+- Weekdays without bookings can be marked as absent, which credits the daily target.
+
 ## Design
 
 This is a 3-page app:

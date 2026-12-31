@@ -22,6 +22,19 @@ export interface TimeEntry {
   timestamp: string;
 }
 
+export interface WorkBooking {
+  id: number;
+  start: string;
+  end: string | null;
+}
+
+export interface Worktime {
+  weekly_hours: number;
+  bookings: WorkBooking[];
+  absences: string[];
+  running: WorkBooking | null;
+}
+
 export interface PomodoroSettings {
   id?: number;
   focus_duration: number;

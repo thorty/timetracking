@@ -1,4 +1,5 @@
 import PomodoroSettings from '@/components/PomodoroSettings';
+import WorktimeSettings from '@/components/worktime/WorktimeSettings';
 import styles from './SettingsPage.module.css';
 
 export default function SettingsPage() {
@@ -12,6 +13,9 @@ export default function SettingsPage() {
       <div className={styles.content}>
         <section className={styles.section}>
           <PomodoroSettings />
+        </section>
+        <section className={styles.section}>
+          <WorktimeSettings />
         </section>
       </div>
     </div>

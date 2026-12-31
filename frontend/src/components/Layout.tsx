@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Clock, CheckSquare, BarChart3, Settings, LogOut, User } from 'lucide-react';
+import { Clock, CheckSquare, BarChart3, Briefcase, Settings, LogOut, User } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import ThemeToggle from './ThemeToggle';
 import styles from './Layout.module.css';
@@ -37,6 +37,15 @@ export default function Layout({ children }: LayoutProps) {
           >
             <Clock size={20} />
             <span>Tracker</span>
+          </NavLink>
+          <NavLink 
+            to="/workingtime" 
+            className={({ isActive }) => 
+              `${styles.navLink} ${isActive ? styles.active : ''}`
+            }
+          >
+            <Briefcase size={20} />
+            <span>Workingtime</span>
           </NavLink>
           <NavLink 
             to="/todos" 
@@ -93,6 +102,15 @@ export default function Layout({ children }: LayoutProps) {
         >
           <Clock size={24} />
           <span>Tracker</span>
+        </NavLink>
+        <NavLink 
+          to="/workingtime" 
+          className={({ isActive }) => 
+            `${styles.mobileLink} ${isActive ? styles.active : ''}`
+          }
+        >
+          <Briefcase size={24} />
+          <span>Workingtime</span>
         </NavLink>
         <NavLink 
           to="/todos" 
