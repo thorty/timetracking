@@ -77,6 +77,14 @@ def test_running_booking_is_persisted_until_stopped(client, monkeypatch):
     assert client.post("/api/worktime/stop").status_code == 409
 
 
+def test_past_start_time_can_create_a_running_booking(client):
+    created = book(client, "2026-03-11T08:00:00Z", None)
+    assert created.status_code == 201
+    assert state(client)["running"] == created.json()
+    assert state(client)["running"]["start"] == "2026-03-11T08:00:00Z"
+    assert client.post("/api/worktime/start", json={"day": DAY}).status_code == 409
+
+
 def test_offsets_are_converted_and_overlaps_rejected(client):
     created = book(client, "2026-03-11T09:00:00+01:00", "2026-03-11T11:00:00+01:00")
     assert created.json()["start"] == "2026-03-11T08:00:00Z"

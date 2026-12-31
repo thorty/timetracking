@@ -18,6 +18,7 @@ import { useToast } from '@/context/ToastContext';
 import BookingForm from '@/components/worktime/BookingForm';
 import ProgressBar from '@/components/worktime/ProgressBar';
 import Button from '@/components/ui/Button';
+import Input from '@/components/ui/Input';
 import Card from '@/components/ui/Card';
 import styles from '@/components/worktime/worktime.module.css';
 
@@ -27,11 +28,16 @@ const time = (value: string | number) =>
 const dayLabel = (date: Date) =>
   date.toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: '2-digit' });
 
+const localTimeInput = (date: Date) =>
+  `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+
 export default function WorkingtimePage() {
   const { showToast } = useToast();
   const [now, setNow] = useState(() => Date.now());
   const [weekOffset, setWeekOffset] = useState(0);
   const [showWeekend, setShowWeekend] = useState(false);
+  const [earlyStartOpen, setEarlyStartOpen] = useState(false);
+  const [earlyStartTime, setEarlyStartTime] = useState('');
   const [editing, setEditing] = useState<{ key: string; booking: WorkBooking | null } | null>(null);
   const [weeks, setWeeks] = useState<Record<string, Worktime>>({});
   const [loadFailed, setLoadFailed] = useState(false);
@@ -169,12 +175,62 @@ export default function WorkingtimePage() {
                 <Square size={16} /> Stop
               </Button>
             ) : (
-              <Button disabled={busy || todayDay.absent} onClick={() => run(api.worktime.start)}>
-                <Play size={16} /> Start
-              </Button>
+              <>
+                <Button disabled={busy || todayDay.absent} onClick={() => run(api.worktime.start)}>
+                  <Play size={16} /> Start
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy || todayDay.absent}
+                  onClick={() => {
+                    setEarlyStartTime(localTimeInput(new Date()));
+                    setEarlyStartOpen(true);
+                  }}
+                >
+                  Already started?
+                </Button>
+              </>
             )}
             {absentButton(todayDay)}
           </div>
+          {earlyStartOpen && !running && (
+            <form
+              className={styles.form}
+              onSubmit={(event) => {
+                event.preventDefault();
+                const [hours, minutes] = earlyStartTime.split(':').map(Number);
+                const start = new Date(today);
+                start.setHours(hours, minutes, 0, 0);
+                void run(async () => {
+                  await api.worktime.saveBooking(null, start, null);
+                  setEarlyStartOpen(false);
+                });
+              }}
+            >
+              <Input
+                type="time"
+                label="Start time today"
+                value={earlyStartTime}
+                max={localTimeInput(today)}
+                onChange={(event) => setEarlyStartTime(event.target.value)}
+                required
+                disabled={busy}
+              />
+              <Button type="submit" size="sm" disabled={busy || todayDay.absent}>
+                Start from this time
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => setEarlyStartOpen(false)}
+              >
+                Cancel
+              </Button>
+            </form>
+          )}
         </Card>
       </div>
 

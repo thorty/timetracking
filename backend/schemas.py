@@ -165,7 +165,7 @@ class WorkDay(BaseModel):
 
 class WorkBookingCreate(WorkDay):
     start: datetime
-    end: datetime
+    end: Optional[datetime] = None
 
 
 class WorkBookingUpdate(WorkDay):

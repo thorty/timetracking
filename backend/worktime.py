@@ -145,7 +145,8 @@ def create_booking(
     db: Session = Depends(get_db),
 ):
     ensure_not_absent(db, user, body.day)
-    start, end = to_minute(body.start), to_minute(body.end)
+    start = to_minute(body.start)
+    end = to_minute(body.end) if body.end else None
     validate_times(db, user, start, end)
     booking = models.WorkBooking(user_id=user.id, start=start, end=end)
     db.add(booking)
