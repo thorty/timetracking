@@ -169,7 +169,7 @@ export default function WorkingtimePage() {
             </p>
           )}
           {limitWarning(runningEarlier ? netWorkMs([runningEarlier], now) : todayDay.totalMs)}
-          <div className={styles.actions}>
+          <div className={`${styles.actions} ${styles.todayActions}`}>
             {running ? (
               <Button variant="destructive" disabled={busy} onClick={() => run(api.worktime.stop)}>
                 <Square size={16} /> Stop

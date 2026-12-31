@@ -38,6 +38,20 @@
   gap: 0.5rem;
 }
 
+.todayActions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.todayActions > button {
+  min-width: 0;
+  height: 2.5rem;
+  padding: 0 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.1;
+}
+
 .total {
   font-size: 1.75rem;
   font-weight: 700;
